@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "token-optimizer-sdk"
+version = "0.1.0"
+description = "Cut LLM/RAG token cost: dedup, importance-aware budget packing, extractive compression, fact-preservation checks, caching and cost telemetry."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Upashak Gayen" }]
+keywords = ["llm", "rag", "tokens", "compression", "cost", "context"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Intended Audience :: Developers",
+  "Typing :: Typed",
+]
+dependencies = ["pydantic>=2", "pydantic-settings>=2", "spacy>=3.7"]
+
+[project.optional-dependencies]
+rerank   = ["sentence-transformers"]
+llmlingua = ["llmlingua"]
+toon     = ["toon-llm"]
+pii      = ["presidio-analyzer", "presidio-anonymizer"]
+guard    = ["llm-guard>=0.3,<0.4"]
+gemini   = ["google-genai"]
+api      = ["fastapi", "uvicorn"]
+dev      = ["pytest", "pytest-cov", "build"]
+
+[project.urls]
+Repository = "https://github.com/Upashak653/token-optimization"
+
+[tool.setuptools.packages.find]
+include = ["token_optimizer*"]
+
+[tool.setuptools.package-data]
+token_optimizer = ["py.typed"]
+
+[tool.pytest.ini_options]
+addopts = "--ignore=tests/load"
+testpaths = ["tests"]

@@ -1,0 +1,34 @@
+version: "3.8"
+
+services:
+  token-optimizer:
+    build:
+      context: ../
+      dockerfile: ./deploy/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persistent volume for the SQLite databases (semantic cache,
+      # Gemini cache manager, telemetry sink). WITHOUT this, every
+      # container restart wipes the persistence this project already
+      # proved out via real kill-and-restart tests.
+      - token_optimizer_data:/app/data
+    environment:
+      # Loaded from a real .env file, never hardcoded -- same lesson
+      # learned from the real credential-exposure incident earlier
+      # this session.
+      - DATABASE_URL=${DATABASE_URL:-}
+    deploy:
+      resources:
+        limits:
+          # Real minimum, not a guess -- this stack already caused one
+          # OOM crash at lower memory during testing. Raise this if
+          # you also enable LLMLingua (~2.24GB alone).
+          memory: 4G
+        reservations:
+          memory: 2G
+    restart: unless-stopped
+
+volumes:
+  token_optimizer_data:
+    driver: local

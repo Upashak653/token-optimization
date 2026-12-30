@@ -1,0 +1,47 @@
+token-optimizer/
+├── pyproject.toml                 # uv-managed, not requirements.txt
+├── README.md
+├── .env.example                   # ANTHROPIC_API_KEY, etc.
+│
+├── token_optimizer/
+│   ├── __init__.py
+│   │
+│   ├── telemetry/                 # PHASE 1 — build this first
+│   │   ├── __init__.py
+│   │   ├── models.py               # TokenUsageRecord (Pydantic)
+│   │   ├── pricing.py               # PRICING_TABLE per model
+│   │   ├── decorator.py             # @track_tokens
+│   │   ├── sink.py                  # storage backend (SQLite first, swappable)
+│   │   └── dashboard.py             # aggregation queries → stats for a UI/CLI report
+│   │
+│   ├── context_optimizer/          # PHASE 2
+│   │   ├── __init__.py
+│   │   ├── cache_manager.py         # auto cache_control breakpoint insertion
+│   │   ├── rag_budgeter.py          # token-budgeted retrieval
+│   │   ├── deduplicator.py          # hash + embedding-similarity dedup
+│   │   └── history_compressor.py    # rolling conversation summarization
+│   │
+│   ├── output_controller/          # PHASE 3
+│   │   ├── __init__.py
+│   │   ├── schema_enforcer.py
+│   │   └── verbosity_classifier.py
+│   │
+│   ├── router/                     # PHASE 4
+│   │   ├── __init__.py
+│   │   ├── complexity_classifier.py
+│   │   ├── semantic_cache.py
+│   │   └── escalation_policy.py
+│   │
+│   └── core/
+│       ├── __init__.py
+│       ├── config.py                # Settings via pydantic-settings
+│       └── client.py                # thin Anthropic client wrapper, single source of truth
+│
+├── tests/
+│   ├── telemetry/
+│   │   ├── test_decorator.py
+│   │   └── test_pricing.py
+│   └── conftest.py                  # fixtures: mock Anthropic response objects
+│
+└── examples/
+    └── wrap_llm_call_example.py            # shows decorator applied to a real call

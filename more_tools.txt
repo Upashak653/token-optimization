@@ -1,0 +1,9 @@
+headroom (headroomlabs-ai) — closest match to what you built. "Compress tool outputs, logs, files, and RAG chunks before they reach the LLM... Library, proxy, MCP server." Same three-tier deployment idea you're heading toward (library → your FastAPI service → could add MCP later). Worth a look at their approach to RAG chunk compression specifically, as a sanity check against your own.
+
+TOON encoding (laravel-toon) — "~50% fewer tokens than JSON" for structured data. This is a genuinely different, useful idea you don't have: if any of your API responses or context blocks are JSON-structured (like your chunk objects), there may be a more token-efficient serialization format than raw JSON when that structured data itself gets sent to an LLM. Worth investigating if you ever pass structured data (not just prose) into a prompt.
+
+fkiene/llmtrim — "-31% input / -74% output, measured live... no extra model calls." The "no extra model calls" framing matches your own design philosophy (cheap-first, rule-based where possible) — could be worth comparing their trimming heuristics against your ImportanceScorer for ideas, even if you don't use the tool itself.
+
+ratel-ai/ratel — "in-process BM25 and semantic retrieval... no vector DB." Relevant if you ever want a lighter-weight retrieval layer than a full vector database for smaller-scale use — matches your own SemanticCache's current "keep it simple until you actually need more" approach.
+
+awesome-ai-tokenomics — a curated list of benchmarks/papers on token costs. Worth bookmarking as a reference source, not a tool to integrate.

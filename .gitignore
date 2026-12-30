@@ -1,0 +1,40 @@
+# --- Secrets -- NEVER commit these ---
+.env
+*.env
+!.env.example
+
+# --- Runtime databases -- these are local STATE, not code ---
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+venv/
+env/
+.venv/
+*.egg-info/
+
+# --- Test/tool caches ---
+.pytest_cache/
+.deepeval/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# --- IDE ---
+.vscode/
+.idea/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- Any local scratch/example files that might contain real uploaded
+# documents -- review this folder manually before your first commit;
+# do not commit anything here without checking its contents first.
+examples/*
+!examples/quickstart.py

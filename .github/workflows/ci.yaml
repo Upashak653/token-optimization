@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install core dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # Heavy optional deps (spaCy models, LLMLingua, Presidio's large
+      # spaCy model, sentence-transformers) are installed separately and
+      # allowed to fail gracefully -- tests that need them are already
+      # written to skip (pytest.mark.skipif) when the dependency isn't
+      # present, so CI stays useful even if one heavy download flakes,
+      # rather than failing the whole run over an unrelated network blip.
+      - name: Install optional/heavy dependencies (best-effort)
+        continue-on-error: true
+        run: |
+          pip install spacy toon-llm presidio-analyzer presidio-anonymizer
+          python -m spacy download en_core_web_sm
+
+      - name: Run test suite
+        run: |
+          python -m pytest tests/ -v --tb=short
+
+      - name: Upload test results on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-output-${{ matrix.python-version }}
+          path: .pytest_cache
+          retention-days: 5

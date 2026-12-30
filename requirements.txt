@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+pydantic
+sentence-transformers
+torch
+transformers
+llmlingua
+toon-llm
+spacy
+presidio-analyzer
+presidio-anonymizer
+pytest
+pytest-cov
+pydantic-settings
+llm-guard>=0.3,<0.4
